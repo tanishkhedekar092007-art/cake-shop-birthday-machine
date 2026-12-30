@@ -1714,7 +1714,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-name" id="header-shop-name">Velvet Crumb Bakery</span>
+          <span class="brand-name" id="header-shop-name">Baker's House</span>
           <span class="brand-tagline">Birthday Rewards Club</span>
         </div>
       </div>
@@ -1760,7 +1760,7 @@
               <path d="M17 4.5c0-.8.7-1.5 0-2.5-.7 1 0 1.7 0 2.5Z" fill="#DBA94C"/>
             </svg>
           </div>
-          <p class="hero-shop-label" id="hero-shop-name">Velvet Crumb Bakery</p>
+          <p class="hero-shop-label" id="hero-shop-name">Baker's House</p>
           <h1 class="hero-title" id="hero-headline">Loved the Cake? Unlock a FREE ₹150 Gift for YOUR Birthday!</h1>
           <p class="hero-subtitle">Takes 10 seconds. Get your instant birthday voucher code and we'll send a sweet reminder on WhatsApp when your special week arrives.</p>
         </div>
@@ -1838,7 +1838,7 @@
         <article class="voucher-ticket" id="voucher-ticket">
           <div class="voucher-top">
             <div class="voucher-kicker">Official Birthday Gift Voucher</div>
-            <h2 class="voucher-shop" id="v-shop-name">Velvet Crumb Bakery</h2>
+            <h2 class="voucher-shop" id="v-shop-name">Baker's House</h2>
             <div class="voucher-offer-badge">
               <span class="voucher-amount" id="v-offer-amount">₹150 OFF</span>
               <span class="voucher-offer-sub" id="v-offer-sub">on 1kg+ Birthday Cake</span>
@@ -2008,13 +2008,13 @@
           <form id="settings-form" class="settings-grid">
             <div class="field-group">
               <label class="field-label" for="set-shop-name">Shop Name</label>
-              <input type="text" id="set-shop-name" class="text-input" placeholder="e.g. Velvet Crumb Bakery" maxlength="50" required />
+              <input type="text" id="set-shop-name" class="text-input" placeholder="e.g. Baker's House" maxlength="50" required />
             </div>
             <div class="field-group">
               <label class="field-label" for="set-shop-phone">Shop WhatsApp Number</label>
               <div class="input-wrap">
                 <span class="input-prefix">+91</span>
-                <input type="tel" id="set-shop-phone" class="text-input" placeholder="9876543210" inputmode="numeric" maxlength="14" />
+                <input type="tel" id="set-shop-phone" class="text-input" placeholder="98XXXXXXXX" inputmode="tel" maxlength="14" />
               </div>
             </div>
             <div class="field-group">
@@ -2145,7 +2145,7 @@
 
             <div class="sticker-preview-stage">
               <div class="qr-sticker" id="sticker-preview">
-                <div class="sticker-shop" id="sticker-shop-name">Velvet Crumb Bakery</div>
+                <div class="sticker-shop" id="sticker-shop-name">Baker's House</div>
                 <div class="sticker-headline" id="sticker-headline">Scan for ₹150 Birthday Gift!</div>
                 <div class="sticker-qr-frame" id="sticker-qr-container"></div>
                 <div class="sticker-footer">10-Second Claim • Party Guests Welcome</div>
@@ -2161,7 +2161,7 @@
   <div id="print-sheet" class="print-sheet-only single-mode" aria-hidden="true"></div>
 
   <footer class="app-footer">
-    <span id="footer-shop-name">Velvet Crumb Bakery</span> • Zero-cost Birthday &amp; Party-Guest Cash Machine (Data stored privately in your browser)
+    <span id="footer-shop-name">Baker's House</span> • Zero-cost Birthday &amp; Party-Guest Cash Machine (Data stored privately in your browser)
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2189,8 +2189,8 @@
       const DAYS_IN_MONTH_MAX = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
       const DEFAULT_SETTINGS = {
-        shopName: 'Velvet Crumb Bakery',
-        shopPhone: '9876543210',
+        shopName: "Baker's House",
+        shopPhone: '9198XXXXXXXX',
         offerAmount: 150,
         qrUrl: 'https://tanishkhedekar092007-art.github.io/cake-shop-birthday-machine/'
       };
@@ -2284,9 +2284,11 @@
           const raw = localStorage.getItem(STORAGE_SETTINGS_KEY);
           if (!raw) return Object.assign({}, DEFAULT_SETTINGS);
           const parsed = JSON.parse(raw);
+          const savedName = (parsed.shopName || '').trim();
+          const savedPhoneRaw = typeof parsed.shopPhone === 'string' ? parsed.shopPhone.trim() : '';
           return {
-            shopName: (parsed.shopName || DEFAULT_SETTINGS.shopName).trim(),
-            shopPhone: cleanPhone(parsed.shopPhone || DEFAULT_SETTINGS.shopPhone),
+            shopName: (!savedName || savedName === 'Velvet Crumb Bakery') ? DEFAULT_SETTINGS.shopName : savedName,
+            shopPhone: (!savedPhoneRaw || savedPhoneRaw === '9876543210') ? DEFAULT_SETTINGS.shopPhone : normalizeShopPhone(savedPhoneRaw),
             offerAmount: clampOffer(parsed.offerAmount),
             qrUrl: (typeof parsed.qrUrl === 'string' && parsed.qrUrl.trim()) ? parsed.qrUrl.trim() : DEFAULT_SETTINGS.qrUrl
           };
@@ -2340,6 +2342,32 @@
 
       function isValidIndianPhone(digits) {
         return /^[6-9]\d{9}$/.test(digits);
+      }
+
+      function normalizeShopPhone(raw) {
+        const s = String(raw || '').trim().replace(/[\s\-+()]/g, '');
+        if (!s) return '';
+        if (/^91[0-9Xx]{10}$/.test(s)) {
+          return /[Xx]/.test(s) ? s.toUpperCase() : s.slice(2);
+        }
+        if (/^[0-9Xx]{10}$/.test(s) && /[Xx]/.test(s)) {
+          return '91' + s.toUpperCase();
+        }
+        return cleanPhone(s);
+      }
+
+      function getShopWhatsAppTarget(raw) {
+        const digits = cleanPhone(raw);
+        if (isValidIndianPhone(digits)) return '91' + digits;
+        const s = String(raw || '').trim();
+        if (/^91[0-9Xx]{10}$/.test(s)) return s;
+        return '';
+      }
+
+      function displayShopPhoneLocal(raw) {
+        const s = String(raw || '').trim();
+        if (/^91[0-9Xx]{10}$/.test(s)) return s.slice(2);
+        return s;
       }
 
       function formatPhoneDisplay(digits) {
@@ -2420,7 +2448,7 @@
           '• Birthday Date: ' + fullBday + '\n' +
           '• Voucher Code: ' + lead.voucherCode + '\n\n' +
           'Looking forward to celebrating with you!';
-        const targetPhone = isValidIndianPhone(settings.shopPhone) ? '91' + settings.shopPhone : '';
+        const targetPhone = getShopWhatsAppTarget(settings.shopPhone);
         return 'https://wa.me/' + targetPhone + '?text=' + encodeURIComponent(msg);
       }
 
@@ -2571,7 +2599,7 @@
         stickerHeadline.textContent = 'Scan for ' + offerStr + ' Birthday Gift!';
 
         setShopName.value = settings.shopName;
-        setShopPhone.value = settings.shopPhone;
+        setShopPhone.value = displayShopPhoneLocal(settings.shopPhone);
         setOfferAmount.value = settings.offerAmount;
 
         if (!qrUrlInput.value) {
@@ -2786,7 +2814,7 @@
       settingsForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const name = setShopName.value.trim();
-        const phone = cleanPhone(setShopPhone.value);
+        const phone = normalizeShopPhone(setShopPhone.value);
         const offer = clampOffer(setOfferAmount.value);
 
         if (!name) {
@@ -2794,7 +2822,7 @@
           setShopName.focus();
           return;
         }
-        if (phone && !isValidIndianPhone(phone)) {
+        if (phone && !isValidIndianPhone(cleanPhone(phone)) && !/^91[0-9Xx]{10}$/.test(phone)) {
           showToast('Enter a valid 10-digit Shop WhatsApp number.');
           setShopPhone.focus();
           return;
